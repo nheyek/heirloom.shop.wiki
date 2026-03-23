@@ -1,0 +1,62 @@
+# Database
+## Setup (macOS)
+1. Install PostgreSQL:
+```
+brew install postgresql@15
+```
+2. Start it as a daemon:
+```
+brew services start postgresql@15
+```
+3. Create default user:
+```
+psql postgres
+CREATE ROLE postgres WITH LOGIN SUPERUSER;
+```
+4. Install dbmate for migrations:
+```
+brew install dbmate
+```
+5. Set the environment variable for `DATABASE_URL` to `postgres://postgres@127.0.0.1:5432/heirloomdb?sslmode=disable`
+6. Install Beekeeper (GUI): https://www.beekeeperstudio.io/get (recommended)
+
+## Migrations
+We use [dbmate](https://github.com/amacneil/dbmate) for the database-first schema migrations.
+
+To make a new migration, run the following from the top-level directory
+```
+dbmate new [migration_title]
+```
+
+This will create a migration script under `db/migrations` with a timestamp prefix that ensures migrations are applied in the order they are created. Each migration script takes the following form:
+```
+-- migrate:up
+
+-- migrate:down
+
+```
+The migration SQL belongs under `-- migrate:up`, and the SQL to roll it back must always be included beneath `-- migrate:down`.
+
+Running `dbmate up` will apply all migration scripts that have not yet been applied to the database. `dbmate rollback` will roll back the most recent migration.
+
+## Models
+
+This application uses MikroORM to interact with the database, primarily via generated TypeScript entities. The following should be run (from the `server` directory) after every schema migration:
+```
+NODE_ENV=development npx mikro-orm generate-entities --save --path=src/entities
+```
+
+## Data Seeding
+* `seed_base_data.sql` provides basic required application data for all environments, such as
+    * Listing categories
+    * Roles/permissions
+    * Regions
+    * Standard fulfillment and return/exchange policy profiles
+* `seed_sample_data.sql` provides realistic sample data for development purposes
+* `seed_data.sh` will run both scripts in sequence
+
+## TL;DR
+* Install and configure PostgreSQL and dbmate
+* Create database-first migrations with `dbmate new [migration_title]` and `dbmate up`
+* Run migrations and entity generation with `./migrate.sh`
+* Seed data with `./seed_data.sh`
