@@ -60,3 +60,23 @@ NODE_ENV=development npx mikro-orm generate-entities --save --path=src/entities
 * Create database-first migrations with `dbmate new [migration_title]` and `dbmate up`
 * Run migrations and entity generation with `./migrate.sh`
 * Seed data with `./seed_data.sh`
+
+# Application
+
+## Setup (macOS)
+1. Download and install [VS Code](https://code.visualstudio.com) and install the suggested plugins (recommended)
+2. Download and install [Node](https://nodejs.org/en/download)
+3. Install dependencies in both `server` and `client`:
+```
+npm install
+```
+4. Retrieve and set the following environment variables:
+* GOOGLE_MAPS_API_KEY
+* STRIPE_SECRET_KEY
+* STRIPE_WEBHOOK_SECRET
+
+## Development Servers
+Run the development servers in `server` and `client` with:
+```
+npm run dev
+```
