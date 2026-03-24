@@ -1,5 +1,5 @@
 # Introduction
-Heirloom is an online marketplace for professionally crafted products and an answer to the enshittification of modern e-commerce.
+Heirloom is an online marketplace for professionally crafted products.
 
 ### Background
 
