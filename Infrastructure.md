@@ -18,7 +18,7 @@ When running for the first time, initialize Terraform:
 terraform init
 ```
 
-## New Environments
+### New Environments
 When creating new environments, there are circular dependencies that are handled by running the following:
 ```
 ./bootstrap.sh [environment]
@@ -27,7 +27,7 @@ This will prompt the user to run the [Build & Deploy Docker Image](https://githu
 
 Once the resources are all created, the server app must be given database access by running the [Grant App DB Access](https://github.com/nheyek/heirloom.shop/actions/workflows/grant-app-db-access.yml) GitHub Actions workflow.
 
-## Ongoing Development
+### Ongoing Development
 Regular changes can be applied with:
 ```
 terraform apply -var-file=environments/[environment].tfvars
