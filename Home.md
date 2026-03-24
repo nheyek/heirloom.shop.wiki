@@ -15,6 +15,9 @@ The objective is to create an alternative to the above. Heirloom will be a marke
 * Product discovery: The visibility of products will be entirely based on relevance and reputation. No ads!
 * Low seller overhead: Sellers will have everything they need to do business on the platform, and nothing more. This streamlined approach will allow for an industry-low commission structure
 
+# Environments
+* Dev: https://dev.heirloom.shop
+
 # Stack
 * Back-end: TypeScript (Node/Express)
 * Front-end: TypeScript (React)
