@@ -80,3 +80,11 @@ Run the development servers in `server` and `client` with:
 ```
 npm run dev
 ```
+The front-end is hosted at `localhost:8080` and proxies API requests to the `localhost:3000`.
+
+### Payment Processing
+
+In order to test any feature that involves payment processing, Stripe web hooks must be forwarded to the local server. To do this, install the [Stripe CLI](https://docs.stripe.com/stripe-cli/install) and run the following:
+```
+stripe listen --forward-to localhost:3000/webhooks/stripe
+```
