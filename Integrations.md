@@ -101,3 +101,17 @@ Unlike API keys for auth/identity and payments integrations, the Google Maps API
 
 * The key is restricted to the two required services - autocomplete and address validation. API requests to any other endpoints will return a 403.
 * In the future, there will be two keys - one for local development and one for hosted environments. The local development key will be kept secret, and the other key will have a referrer restriction to the application URL so it cannot be used outside of the application.
+
+# Resend
+
+[Resend](https://resend.com) is the transactional email service used by this application. It is currently used to send order confirmation emails to customers after a successful payment.
+
+## How it works
+
+Email sending is encapsulated in `server/src/services/emailer.service.ts`. The service wraps the `resend` npm package and exposes a single `sendEmail()` function. All emails are sent from `noreply@heirloom.shop`.
+
+In non-production environments, the subject line is automatically prefixed with the current `NODE_ENV` (e.g. `[development] Order Confirmation`) to make it easy to identify test emails.
+
+## Environments
+
+Only a single Resend account/API key is in use — emails sent from local and development environments are distinguished by the subject prefix described above, not by a separate account or domain.

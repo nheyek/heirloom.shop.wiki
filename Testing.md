@@ -53,32 +53,35 @@ This means integration tests can cover both authenticated and unauthenticated sc
 
 ### Writing integration tests
 
-Add test files to `tests/integration/`. The app is initialised once in `beforeAll` and torn down in `afterAll`:
+Add test files to `tests/integration/`. Use the `useApp()` helper from `tests/integration/helpers/setupApp.ts` — it registers `beforeAll`/`afterAll` for app startup and ORM teardown and returns a getter for the app instance:
 
 ```typescript
 import request from 'supertest';
-import { createApp } from '../../server/src/app';
-import { getORM } from '../../server/src/db';
+import { useApp } from './helpers/setupApp';
 
-let app: Awaited<ReturnType<typeof createApp>>;
-
-beforeAll(async () => {
-    app = await createApp();
-});
-
-afterAll(async () => {
-    await getORM().close();
-});
+const getApp = useApp();
 
 it('returns 401 without auth', async () => {
-    const res = await request(app).get('/api/me');
+    const res = await request(getApp()).get('/api/me');
     expect(res.status).toBe(401);
 });
 
 it('returns user info with auth', async () => {
-    const res = await request(app)
+    const res = await request(getApp())
         .get('/api/me')
         .set('Authorization', 'Bearer test');
     expect(res.status).toBe(200);
 });
 ```
+
+The getter pattern (`getApp()` rather than a bare `app` variable) is necessary because `useApp()` is called at module scope, before `beforeAll` has run and populated the value.
+
+### Seeding test data
+
+Shared seed helpers live in `tests/integration/helpers/seedData.ts`. `seedCategories()` upserts a common category hierarchy used across test files. Call it from a `beforeAll` in any test file that needs categories — it is safe to call from multiple test files in parallel because it uses upserts.
+
+For entity data that is specific to a single test file, create entities directly in a `beforeAll` using `getEm()`. Assign IDs in a dedicated range (e.g. the `shop.test.ts` file uses IDs in the 200s) to avoid primary key conflicts when test files run in parallel.
+
+### Schema notes
+
+`globalSetup.ts` strips dbmate psql meta-commands (lines beginning with `\`) from `schema.sql` before applying it via the `pg` client, because those commands are only understood by the `psql` CLI. If the schema fails to apply, check for any new meta-commands that may need to be filtered.

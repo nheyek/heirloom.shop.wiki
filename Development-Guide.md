@@ -74,6 +74,7 @@ npm install
 * GOOGLE_MAPS_API_KEY
 * STRIPE_SECRET_KEY
 * STRIPE_WEBHOOK_SECRET
+* RESEND_API_KEY
 
 ## Development Servers
 Run the development servers in `server` and `client` with:
