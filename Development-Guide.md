@@ -89,3 +89,36 @@ In order to test any feature that involves payment processing, Stripe web hooks 
 ```
 stripe listen --forward-to localhost:3000/webhooks/stripe
 ```
+
+# API
+
+The client–server API is built with [ts-rest](https://ts-rest.com), which provides end-to-end type safety by sharing a single contract between the server implementation and the client.
+
+## Contract
+
+The contract is defined in `common/contract.ts` using `initContract()` from `@ts-rest/core`. Each route is described with its HTTP method, path, Zod schemas for path params / query / body, and all possible response status codes and shapes. Routes are grouped into sub-routers by feature area (e.g. `categoryContract`, `listingsContract`, `shopsContract`) and composed into a single `appContract` that is shared by both sides.
+
+TypeScript types for all API response shapes are derived from the Zod schemas via `z.infer<>` and exported from `common/contract.ts` (e.g. `ListingCardData`, `ShopCardData`). These replace any hand-written type files for API data.
+
+## Server
+
+Each feature area has a route file in `server/src/routes/`. Route files call `initServer()` from `@ts-rest/express` and implement each endpoint with `s.router(contract, handlers)`. Handlers return `{ status: 200 as const, body: data }`.
+
+Endpoints that require authentication pass `middleware: [authAndSetUser]` alongside the handler function. This middleware validates the Auth0 JWT and sets `req.userClaims` for use in the handler.
+
+Routes are registered in `server/src/app.ts` via `createExpressEndpoints(contract, router, app)`. The Stripe webhook route is the only route that remains a plain Express handler (it requires raw body parsing and is not part of the public API contract).
+
+## Client
+
+The API client is initialized in `client/src/hooks/useApiClient.ts` using `initClient(appContract, { baseUrl: '', api })`, where `api` is a custom fetch wrapper that:
+- Attaches the Auth0 Bearer token to each request
+- Silently refreshes the token and retries on a 401 response
+- Redirects to the Auth0 login page if a refresh is not possible
+
+This hook returns a typed client that mirrors the contract structure (e.g. `apiClient.listings.getAll()`, `apiClient.shops.getById({ params: { id } })`).
+
+All API calls are wrapped with `callApi()` from `client/src/utils/apiUtils.ts`, which normalises the response into a discriminated union:
+```typescript
+{ data: T; error: null } | { data: null; error: string }
+```
+This keeps error handling consistent — callers always check `result.error` before using `result.data`.
