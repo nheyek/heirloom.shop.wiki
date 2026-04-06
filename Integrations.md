@@ -110,7 +110,13 @@ Unlike API keys for auth/identity and payments integrations, the Google Maps API
 
 Email sending is encapsulated in `server/src/services/emailer.service.ts`. The service wraps the `resend` npm package and exposes a single `sendEmail()` function. All emails are sent from `noreply@heirloom.shop`.
 
-In non-production environments, the subject line is automatically prefixed with the current `NODE_ENV` (e.g. `[development] Order Confirmation`) to make it easy to identify test emails.
+In non-production environments, the subject line is automatically prefixed with the current `NODE_ENV` in all-caps (e.g. `[DEVELOPMENT] Order Confirmation`) to make it easy to identify test emails.
+
+## Email templates
+
+HTML email templates live in `server/src/templates/`. They are plain HTML files read from disk at send time and passed directly to the Resend API.
+
+Dark mode is handled via a `@media (prefers-color-scheme: dark)` block in a `<style>` tag. Where images need to change color in dark mode (e.g. the logo), two `<img>` tags are included — one visible by default, one hidden — and the media query swaps them. Image assets are served from `cdn.heirloom.shop`.
 
 ## Environments
 
