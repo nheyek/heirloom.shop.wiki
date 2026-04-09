@@ -30,7 +30,7 @@ Once the resources are all created, the server app must be given database access
 ### Ongoing Development
 Regular changes can be applied with:
 ```
-terraform apply -var-file=environments/[environment].tfvars
+./tf apply -var-file=environments/[environment].tfvars
 ```
 Test changes to the Dockerfile:
 ```

@@ -114,9 +114,11 @@ In non-production environments, the subject line is automatically prefixed with 
 
 ## Email templates
 
-HTML email templates live in `server/src/templates/`. They are plain HTML files read from disk at send time and passed directly to the Resend API.
+Email templates live in `server/src/emailTemplates/` as TypeScript functions that return a plain-text string. Each template takes a typed params object and uses a template literal to compose the message body.
 
-Dark mode is handled via a `@media (prefers-color-scheme: dark)` block in a `<style>` tag. Where images need to change color in dark mode (e.g. the logo), two `<img>` tags are included — one visible by default, one hidden — and the media query swaps them. Image assets are served from `cdn.heirloom.shop`.
+For example, `orderConfirmation.ts` accepts `{ name?, orderId, items }` and renders the order details inline — one item per block, with quantity, listing name, selected variations in parentheses, shop name, and unit price.
+
+Templates are called at the send site (e.g. in the webhook controller) and their output is passed directly as the `text` field to `sendEmail()`.
 
 ## Environments
 
