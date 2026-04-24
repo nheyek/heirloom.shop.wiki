@@ -30,7 +30,7 @@ Once the resources are all created, the server app must be given database access
 ### Ongoing Development
 Regular changes can be applied with:
 ```
-./tf apply -var-file=environments/[environment].tfvars
+./tf apply [environment]
 ```
 Test changes to the Dockerfile:
 ```
