@@ -2,11 +2,11 @@
 ## Setup (macOS)
 1. Install PostgreSQL:
 ```
-brew install postgresql@15
+brew install postgresql@18
 ```
 2. Start it as a daemon:
 ```
-brew services start postgresql@15
+brew services start postgresql@18
 ```
 3. Create default user:
 ```
