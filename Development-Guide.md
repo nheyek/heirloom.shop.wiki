@@ -122,3 +122,49 @@ All API calls are wrapped with `callApi()` from `client/src/utils/apiUtils.ts`, 
 { data: T; error: null } | { data: null; error: string }
 ```
 This keeps error handling consistent — callers always check `result.error` before using `result.data`.
+
+# Error Logging
+
+All non-2XX responses and unhandled server exceptions are automatically recorded in the `server_error_log` database table and trigger an alert email to `errors@heirloom.shop`.
+
+## How it works
+
+Two middleware functions in `server/src/app.ts` handle this automatically:
+
+- **Response logger** — registered after `express.json()`, it attaches a `res.on('finish')` listener to every request. When the response is sent with a status code ≥ 400, the request details are logged.
+- **Exception handler** — a 4-argument Express error handler registered last (after the SPA fallback). It catches any unhandled exception thrown by a route handler, logs it as a 500, and returns `{ error: 'Internal server error' }` to the client. Express 5 forwards async errors to this handler automatically.
+
+To prevent a single error from producing two log entries, the exception handler sets `res.locals.errorLogged = true` before the response is sent, and the response logger skips logging if that flag is present.
+
+## Explicit logging
+
+The `logError()` function in `server/src/services/error-log.service.ts` can be called directly from any route or service when you need to record an error that doesn't result in a non-2XX response, or to attach richer context:
+
+```typescript
+import { logError } from '@server/services/error-log.service';
+
+logError({
+    statusCode: 422,
+    method: req.method,
+    path: req.path,
+    message: 'Stripe tax calculation returned unexpected shape',
+    requestBody: req.body,
+});
+```
+
+`logError()` is synchronous from the caller's perspective (returns `void`). The database write and alert email both run in the background and will never throw back at the caller.
+
+## What gets logged
+
+| Field | Description |
+|---|---|
+| `status_code` | HTTP status code |
+| `method` | HTTP method (GET, POST, …) |
+| `path` | Request path |
+| `message` | Error message or a short description |
+| `stack` | Stack trace (populated for unhandled exceptions) |
+| `request_body` | Parsed JSON request body, if present |
+| `request_query` | Query string parameters |
+| `created_at` | Timestamp (set automatically by the database) |
+
+The table has no foreign keys so an insert can never fail due to referential integrity constraints.

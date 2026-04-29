@@ -104,11 +104,13 @@ Unlike API keys for auth/identity and payments integrations, the Google Maps API
 
 # Resend
 
-[Resend](https://resend.com) is the transactional email service used by this application. It is currently used to send order confirmation emails to customers after a successful payment.
+[Resend](https://resend.com) is the transactional email service used by this application. It is used to send order confirmation emails to customers after a successful payment, and error alert emails to the engineering team.
 
 ## How it works
 
-Email sending is encapsulated in `server/src/services/emailer.service.ts`. The service wraps the `resend` npm package and exposes a single `sendEmail()` function. All emails are sent from `noreply@heirloom.shop`.
+Email sending is encapsulated in `server/src/services/emailer.service.ts`. The service wraps the `resend` npm package and exposes a single `sendEmail()` function. All emails are sent from `support@heirloom.shop`.
+
+`sendEmail()` is **fire-and-forget** — it returns `void` and handles failures internally via a `.catch()` that logs to the console. No caller needs to `await` it or handle a rejected promise.
 
 In non-production environments, the subject line is automatically prefixed with the current `NODE_ENV` in all-caps (e.g. `[DEVELOPMENT] Order Confirmation`) to make it easy to identify test emails.
 
@@ -116,9 +118,12 @@ In non-production environments, the subject line is automatically prefixed with 
 
 Email templates live in `server/src/emailTemplates/` as TypeScript functions that return a plain-text string. Each template takes a typed params object and uses a template literal to compose the message body.
 
-For example, `orderConfirmation.ts` accepts `{ name?, orderId, items }` and renders the order details inline — one item per block, with quantity, listing name, selected variations in parentheses, shop name, and unit price.
+| Template | File | Recipient |
+|---|---|---|
+| Order confirmation | `orderConfirmation.ts` | Customer email on file |
+| Error alert | `errorAlert.ts` | `errors@heirloom.shop` |
 
-Templates are called at the send site (e.g. in the webhook controller) and their output is passed directly as the `text` field to `sendEmail()`.
+Templates are called at the send site and their output is passed directly as the `text` field to `sendEmail()`.
 
 ## Environments
 
