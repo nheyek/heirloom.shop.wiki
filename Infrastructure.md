@@ -4,6 +4,13 @@ Heirloom is hosted on [DigitalOcean](https://cloud.digitalocean.com/projects/1cf
 * [Install Terraform](https://developer.hashicorp.com/terraform/install)
 * [Install doctl](https://docs.digitalocean.com/reference/doctl/how-to/install)
 * [Create a DigitalOcean access token](https://docs.digitalocean.com/reference/api/create-personal-access-token) and set the `DIGITALOCEAN_TOKEN` environment variable
+* [Create a Spaces access key](https://cloud.digitalocean.com/account/api/spaces) and set the following environment variables:
+  * `DO_SPACES_KEY` — the access key ID
+  * `DO_SPACES_SECRET` — the secret access key
+* Set the following secret environment variables for `./tf.sh` to forward to the app:
+  * `STRIPE_SECRET_KEY`
+  * `STRIPE_WEBHOOK_SECRET`
+  * `RESEND_API_KEY`
 * Add SSH key to DigitalOcean
 ```
 doctl auth init
