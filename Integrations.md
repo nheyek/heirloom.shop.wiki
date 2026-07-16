@@ -15,7 +15,7 @@ Here's how it works:
 4. They're redirected to the application with an access token
     * Auth0 provider makes access token available via `useAuth0()`
 5. Access token is attached to subsequent API requests and validated on the server
-    * `useApi()` abstracts refreshing token, redirecting to login when necessary, etc.
+    * `useApiClient()` abstracts refreshing token, redirecting to login when necessary, etc.
 
 **Note** Authentication and user accounts are entirely managed by Auth0. The application simply sends users to the Auth0 login/signup page and identifies them with the resulting access tokens (by email address).
 

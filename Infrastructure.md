@@ -37,7 +37,7 @@ Once the resources are all created, the server app must be given database access
 ### Ongoing Development
 Regular changes can be applied with:
 ```
-./tf apply [environment]
+./tf.sh apply [environment]
 ```
 Test changes to the Dockerfile:
 ```

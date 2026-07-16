@@ -78,9 +78,9 @@ The getter pattern (`getApp()` rather than a bare `app` variable) is necessary b
 
 ### Seeding test data
 
-Shared seed helpers live in `tests/integration/helpers/seedData.ts`. `seedCategories()` upserts a common category hierarchy used across test files. Call it from a `beforeAll` in any test file that needs categories — it is safe to call from multiple test files in parallel because it uses upserts.
+Shared seed helpers live in `tests/integration/helpers/seedData.ts`. `seedCategories()` upserts a common category hierarchy used across test files. Call it from a `beforeAll` in any test file that needs categories — it is safe to call from multiple test files because it uses upserts.
 
-For entity data that is specific to a single test file, create entities directly in a `beforeAll` using `getEm()`. Assign IDs in a dedicated range (e.g. the `shop.test.ts` file uses IDs in the 200s) to avoid primary key conflicts when test files run in parallel.
+For entity data that is specific to a single test file, create entities directly in a `beforeAll` using `getEm()`. **Never hardcode integer primary keys** (e.g. `em.create(Shop, { id: 200, ... })`) — every integer-PK table has a `nextval()`-backed default, so `em.create()` without an explicit `id` is always collision-free. All test files share one database (`heirloomdb_test`) and run serially within a single worker (`maxWorkers: 1` in `jest.integration.config.js`), so hardcoded IDs from different files can and do collide with each other depending on execution order. If a downstream assertion needs the generated value, capture it from the entity after `flush()` (e.g. `const shopId = shop.id;`).
 
 ### Schema notes
 
